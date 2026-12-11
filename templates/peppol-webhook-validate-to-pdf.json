@@ -1,0 +1,76 @@
+{
+  "name": "Peppol BIS Webhook: Validate XML and Generate PDF",
+  "nodes": [
+    {
+      "id": "webhook-in",
+      "name": "Receive Invoice XML",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sorgera-peppol-intake",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "sorgera-validate",
+      "name": "Validate Peppol BIS 3.0",
+      "type": "n8n-nodes-sorgera.sorgera",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "parameters": {
+        "resource": "validator",
+        "operation": "peppol",
+        "inputSource": "xmlString",
+        "xmlContent": "={{ $json.body.xml }}",
+        "version": "2026-05"
+      }
+    },
+    {
+      "id": "if-valid",
+      "name": "Is Valid Invoice?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.isValid }}",
+              "value2": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sorgera-pdf",
+      "name": "Generate Localized PDF",
+      "type": "n8n-nodes-sorgera.sorgera",
+      "typeVersion": 1,
+      "position": [960, 220],
+      "parameters": {
+        "resource": "converter",
+        "operation": "peppolXmlToPdf",
+        "inputSource": "xmlString",
+        "xmlContent": "={{ $('Receive Invoice XML').item.json.body.xml }}",
+        "language": "en",
+        "outputBinaryProperty": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Receive Invoice XML": {
+      "main": [[{ "node": "Validate Peppol BIS 3.0", "type": "main", "index": 0 }]]
+    },
+    "Validate Peppol BIS 3.0": {
+      "main": [[{ "node": "Is Valid Invoice?", "type": "main", "index": 0 }]]
+    },
+    "Is Valid Invoice?": {
+      "main": [[{ "node": "Generate Localized PDF", "type": "main", "index": 0 }], []]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

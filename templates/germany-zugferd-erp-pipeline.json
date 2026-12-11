@@ -1,0 +1,51 @@
+{
+  "name": "Germany 2027 ERP Pipeline: Convert UBL to ZUGFeRD 2.5 & Verify",
+  "nodes": [
+    {
+      "id": "manual-trigger",
+      "name": "ERP Outbound Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "parameters": {}
+    },
+    {
+      "id": "ubl-to-zugferd",
+      "name": "Convert UBL to ZUGFeRD 2.5 PDF/A-3B",
+      "type": "n8n-nodes-sorgera.sorgera",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "parameters": {
+        "resource": "converter",
+        "operation": "germanyUblToZugferd",
+        "inputSource": "xmlString",
+        "xmlContent": "={{ $json.ublXml }}",
+        "language": "de",
+        "outputBinaryProperty": "zugferdPdf"
+      }
+    },
+    {
+      "id": "validate-zugferd",
+      "name": "Verify ZUGFeRD 2.5 & BR-DE Rules",
+      "type": "n8n-nodes-sorgera.sorgera",
+      "typeVersion": 1,
+      "position": [740, 300],
+      "parameters": {
+        "resource": "validator",
+        "operation": "germany",
+        "inputSource": "binary",
+        "binaryPropertyName": "zugferdPdf"
+      }
+    }
+  ],
+  "connections": {
+    "ERP Outbound Trigger": {
+      "main": [[{ "node": "Convert UBL to ZUGFeRD 2.5 PDF/A-3B", "type": "main", "index": 0 }]]
+    },
+    "Convert UBL to ZUGFeRD 2.5 PDF/A-3B": {
+      "main": [[{ "node": "Verify ZUGFeRD 2.5 & BR-DE Rules", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "n8n-nodes-sorgera",
+  "version": "1.0.0",
+  "description": "n8n community node for Sorgera E-Invoicing Compliance: Peppol BIS 3.0/3.1, 7 PINT rule-packs, Germany ZUGFeRD 2.5 / XRechnung, France Factur-X 1.09 / CTC, Poland KSeF FA(3), PDF/A-3B conversion, and Peppol SMP lookup.",
+  "keywords": [
+    "n8n-community-node-package",
+    "einvoicing",
+    "peppol",
+    "pint",
+    "zugferd",
+    "factur-x",
+    "ksef"
+  ],
+  "license": "MIT",
+  "homepage": "https://services.sorgera.com/docs",
+  "author": {
+    "name": "Sorgera Yazılım Teknolojileri A.Ş.",
+    "email": "info@sorgera.com"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/SorgeraApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Sorgera/Sorgera.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": ">=1.0.0"
+  },
+  "devDependencies": {
+    "n8n-workflow": "^1.82.0",
+    "typescript": "^5.7.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cannmatik/n8n-nodes-sorgera.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cannmatik/n8n-nodes-sorgera/issues"
+  }
+}

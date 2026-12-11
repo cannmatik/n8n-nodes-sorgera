@@ -1,0 +1,37 @@
+{
+  "name": "France 2026 Factur-X 1.09 & FNFE CTC V1.4.0.04 Validation",
+  "nodes": [
+    {
+      "id": "webhook-fr",
+      "name": "Receive French Invoice or PDF",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sorgera-france-ctc",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "validate-france",
+      "name": "Validate Factur-X 1.09 & FNFE CTC",
+      "type": "n8n-nodes-sorgera.sorgera",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "parameters": {
+        "resource": "validator",
+        "operation": "france",
+        "inputSource": "xmlString",
+        "xmlContent": "={{ $json.body.xml }}"
+      }
+    }
+  ],
+  "connections": {
+    "Receive French Invoice or PDF": {
+      "main": [[{ "node": "Validate Factur-X 1.09 & FNFE CTC", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
