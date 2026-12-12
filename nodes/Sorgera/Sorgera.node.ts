@@ -118,7 +118,7 @@ export class Sorgera implements INodeType {
         noDataExpression: true,
         displayOptions: { show: { resource: ['converter'] } },
         options: [
-          { name: 'Peppol / PINT XML to PDF (12 Langs + RTL)', value: 'peppolXmlToPdf' },
+          { name: 'Peppol / PINT XML to PDF (13 Langs incl. ar-en RTL)', value: 'peppolXmlToPdf' },
           { name: 'Germany UBL to ZUGFeRD 2.5 Hybrid PDF', value: 'germanyUblToZugferd' },
           { name: 'France XML to Factur-X 1.09 Hybrid PDF', value: 'franceXmlToFacturx' },
           { name: 'Poland KSeF FA(3) XML to PDF', value: 'ksefXmlToPdf' },
@@ -191,7 +191,7 @@ export class Sorgera implements INodeType {
           },
         },
         default: 'en',
-        description: 'Output language code (e.g. en, de, fr, ar, pl, nl).',
+        description: 'Output language code (e.g. en, de, fr, ar, ar-en, pl, nl, it, es, no, sv, da, tr).',
       },
       {
         displayName: 'Output Binary Property',

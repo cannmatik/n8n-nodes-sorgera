@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-sorgera",
-  "version": "1.0.0",
-  "description": "n8n community node for Sorgera E-Invoicing Compliance: Peppol BIS 3.0/3.1, 7 PINT rule-packs, Germany ZUGFeRD 2.5 / XRechnung, France Factur-X 1.09 / CTC, Poland KSeF FA(3), PDF/A-3B conversion, and Peppol SMP lookup.",
+  "version": "1.0.1",
+  "description": "n8n community node for Sorgera REST API v3.1.2 & On-Premise v1.1.2: Peppol BIS 3.0/3.1, 7 PINT rule-packs, ZUGFeRD 2.5 / XRechnung 3.0, Factur-X 1.09.2 / CTC, KSeF FA(3), 13-language PDF/A-3B conversion, and Peppol SMP lookup.",
   "keywords": [
     "n8n-community-node-package",
     "einvoicing",
@@ -9,7 +9,8 @@
     "pint",
     "zugferd",
     "factur-x",
-    "ksef"
+    "ksef",
+    "pdf-a3b"
   ],
   "license": "MIT",
   "homepage": "https://services.sorgera.com/docs",
@@ -20,7 +21,8 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node --test"
   },
   "files": [
     "dist",
