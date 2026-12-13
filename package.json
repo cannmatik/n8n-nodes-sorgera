@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-sorgera",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "n8n community node for Sorgera REST API v3.1.2 & On-Premise v1.1.6: Peppol BIS 3.0/3.1, 7 PINT rule-packs, ZUGFeRD 2.5 / XRechnung 3.0, Factur-X 1.09.2 / CTC, KSeF FA(3), 13-language PDF/A-3B conversion, and Peppol SMP lookup.",
   "keywords": [
     "n8n-community-node-package",
@@ -41,6 +41,7 @@
     "n8n-workflow": ">=1.0.0"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "n8n-workflow": "^1.82.0",
     "typescript": "^5.7.0"
   },
