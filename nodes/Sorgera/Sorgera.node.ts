@@ -16,31 +16,38 @@ const VALIDATOR_ENDPOINTS: Record<string, string> = {
   ksef: '/api/ksef/validator-base64',
 };
 
-const CONVERTER_ENDPOINTS: Record<string, { path: string; defaultMime: string; defaultExt: string }> = {
+const CONVERTER_ENDPOINTS: Record<
+  string,
+  { path: string; defaultMime: string; defaultExt: string; standard?: string }
+> = {
   ciiToUbl: {
     path: '/api/peppol/cii-to-ubl',
     defaultMime: 'application/xml',
     defaultExt: 'xml',
   },
   peppolXmlToPdf: {
-    path: '/api/peppol/v2/xml-to-pdf-base64',
+    path: '/api/universal/xml-to-pdf-base64',
     defaultMime: 'application/pdf',
     defaultExt: 'pdf',
+    standard: 'PEPPOL',
   },
   germanyUblToZugferd: {
-    path: '/api/germany/ubl-to-zugferd-base64',
+    path: '/api/universal/xml-to-pdf-base64',
     defaultMime: 'application/pdf',
     defaultExt: 'pdf',
+    standard: 'GERMANY',
   },
   franceXmlToFacturx: {
-    path: '/api/france/xml-to-pdf-base64',
+    path: '/api/universal/xml-to-pdf-base64',
     defaultMime: 'application/pdf',
     defaultExt: 'pdf',
+    standard: 'FRANCE',
   },
   ksefXmlToPdf: {
-    path: '/api/ksef/xml-to-pdf-v2-base64',
+    path: '/api/universal/xml-to-pdf-base64',
     defaultMime: 'application/pdf',
     defaultExt: 'pdf',
+    standard: 'KSEF',
   },
 };
 
@@ -53,7 +60,7 @@ export class Sorgera implements INodeType {
     version: 1,
     subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
     description:
-      'Validate Peppol BIS, 7 PINT rule-packs, ZUGFeRD 2.5, Factur-X 1.09, and KSeF FA(3) invoices, convert XML to PDF/A-3B, and search Peppol SMP IDs.',
+      'Validate Peppol BIS, 7 PINT rule-packs, ZUGFeRD 2.6, Factur-X 1.10, Spain Facturae 3.2.2 & Veri*Factu, and KSeF FA(3) invoices, convert XML to PDF/A-3B, and search Peppol SMP IDs.',
     defaults: {
       name: 'Sorgera E-Invoice',
     },
@@ -119,8 +126,8 @@ export class Sorgera implements INodeType {
         displayOptions: { show: { resource: ['converter'] } },
         options: [
           { name: 'Peppol / PINT XML to PDF (13 Langs incl. ar-en RTL)', value: 'peppolXmlToPdf' },
-          { name: 'Germany UBL to ZUGFeRD 2.5 Hybrid PDF', value: 'germanyUblToZugferd' },
-          { name: 'France XML to Factur-X 1.09 Hybrid PDF', value: 'franceXmlToFacturx' },
+          { name: 'Germany UBL to ZUGFeRD 2.6 Hybrid PDF', value: 'germanyUblToZugferd' },
+          { name: 'France XML to Factur-X 1.10 Hybrid PDF', value: 'franceXmlToFacturx' },
           { name: 'Poland KSeF FA(3) XML to PDF', value: 'ksefXmlToPdf' },
           { name: 'CII / Factur-X XML to Peppol UBL 2.1', value: 'ciiToUbl' },
         ],
@@ -314,32 +321,47 @@ export class Sorgera implements INodeType {
           const options: IHttpRequestOptions = {
             method: 'POST',
             url: `${baseUrl}${cfg.path}`,
-            encoding: 'arraybuffer',
+            json: true,
           };
 
           if (operation === 'ciiToUbl') {
+            options.encoding = 'arraybuffer';
             options.body = {
               xml: fileBuffer.toString('utf8'),
               targetProfile: 'peppol',
             };
-            options.json = true;
           } else {
             options.body = {
-              xml: fileBuffer.toString('utf8'),
-              file: fileBuffer.toString('base64'),
-              fileName,
-              language,
-              output: 'hybrid_pdf',
+              xmlBase64: fileBuffer.toString('base64'),
+              sourceFilename: fileName,
+              lang: language,
+              ...(cfg.standard ? { standard: cfg.standard } : {}),
             };
-            options.json = true;
           }
 
-          const rawBuf = (await this.helpers.httpRequestWithAuthentication.call(
+          const rawResponse = await this.helpers.httpRequestWithAuthentication.call(
             this,
             'sorgeraApi',
             options
-          )) as Buffer | ArrayBuffer;
-          const outBuffer = Buffer.isBuffer(rawBuf) ? rawBuf : Buffer.from(rawBuf);
+          );
+          let outBuffer: Buffer;
+          if (Buffer.isBuffer(rawResponse)) {
+            outBuffer = rawResponse;
+          } else if (rawResponse instanceof ArrayBuffer) {
+            outBuffer = Buffer.from(rawResponse);
+          } else if (
+            rawResponse &&
+            typeof rawResponse === 'object' &&
+            typeof (rawResponse as IDataObject).pdf === 'string'
+          ) {
+            outBuffer = Buffer.from((rawResponse as IDataObject).pdf as string, 'base64');
+          } else {
+            throw new NodeOperationError(
+              this.getNode(),
+              `Unexpected response from ${cfg.path} for operation ${operation}`,
+              { itemIndex: i }
+            );
+          }
           const outName = `${fileName.replace(/\.(xml|pdf)$/i, '')}.${cfg.defaultExt}`;
           const binaryData = await this.helpers.prepareBinaryData(outBuffer, outName, cfg.defaultMime);
 

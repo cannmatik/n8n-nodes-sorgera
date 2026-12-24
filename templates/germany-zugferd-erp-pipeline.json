@@ -1,5 +1,5 @@
 {
-  "name": "Germany 2027 ERP Pipeline: Convert UBL to ZUGFeRD 2.5 & Verify",
+  "name": "Germany 2027 ERP Pipeline: Convert UBL to ZUGFeRD 2.6 & Verify",
   "nodes": [
     {
       "id": "manual-trigger",
@@ -11,7 +11,8 @@
     },
     {
       "id": "ubl-to-zugferd",
-      "name": "Convert UBL to ZUGFeRD 2.5 PDF/A-3B",
+      "name": "Convert UBL to ZUGFeRD 2.6 PDF/A-3B",
+      "notes": "Routes through POST /api/universal/xml-to-pdf-base64 with standard=GERMANY.",
       "type": "n8n-nodes-sorgera.sorgera",
       "typeVersion": 1,
       "position": [480, 300],
@@ -26,7 +27,7 @@
     },
     {
       "id": "validate-zugferd",
-      "name": "Verify ZUGFeRD 2.5 & BR-DE Rules",
+      "name": "Verify ZUGFeRD 2.6 & BR-DE Rules",
       "type": "n8n-nodes-sorgera.sorgera",
       "typeVersion": 1,
       "position": [740, 300],
@@ -40,10 +41,10 @@
   ],
   "connections": {
     "ERP Outbound Trigger": {
-      "main": [[{ "node": "Convert UBL to ZUGFeRD 2.5 PDF/A-3B", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Convert UBL to ZUGFeRD 2.6 PDF/A-3B", "type": "main", "index": 0 }]]
     },
-    "Convert UBL to ZUGFeRD 2.5 PDF/A-3B": {
-      "main": [[{ "node": "Verify ZUGFeRD 2.5 & BR-DE Rules", "type": "main", "index": 0 }]]
+    "Convert UBL to ZUGFeRD 2.6 PDF/A-3B": {
+      "main": [[{ "node": "Verify ZUGFeRD 2.6 & BR-DE Rules", "type": "main", "index": 0 }]]
     }
   },
   "active": false,

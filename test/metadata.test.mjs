@@ -16,10 +16,10 @@ test('n8n-nodes-sorgera metadata, node descriptors, and templates align with uni
   const readme = fs.readFileSync(path.join(PKG_DIR, 'README.md'), 'utf8');
   assert.equal(readme.includes('\u2014'), false, 'README.md must contain zero em-dashes');
   assert.match(readme, /v3\.1\.2/);
-  assert.match(readme, /v1\.1\.6/);
-  assert.match(readme, /v1\.1\.3 \(GitHub\)/);
+  assert.match(readme, /v1\.2\.3/);
+  assert.match(readme, /v1\.1\.4/);
   assert.match(readme, /v1\.3\.0/);
-  assert.match(readme, /15 tools/);
+  assert.match(readme, /16 tools/);
   assert.match(readme, /render_invoice_pdf/);
   assert.match(readme, /\/white-label/);
   assert.match(readme, /\/partners/);
